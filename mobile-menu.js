@@ -79,23 +79,11 @@ document.addEventListener('DOMContentLoaded', function() {
     carouselLiveRegion.textContent = message;
   }
 
-  function markCloneInert(clone) {
-    clone.setAttribute('aria-hidden', 'true');
-    clone.setAttribute('inert', '');
-    clone.removeAttribute('id');
-    clone.querySelectorAll('[id]').forEach(function (el) { el.removeAttribute('id'); });
-  }
-
   function initYouTubeCarousel() {
     let currentIndex = 0;
-    let touchStartX = 0;
-    let touchStartY = 0;
-    let touchEndX = 0;
-    let touchEndY = 0;
-    let isTouchingVideo = false;
-    let cardWidth = 0;
+    let scrollTimer;
     let resizeTimer;
-    let isLooping = false;
+    let lastVisible = 0;
 
     const track = document.getElementById('yt-track');
     const dotsEl = document.getElementById('yt-dots');
@@ -105,6 +93,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const cards = Array.prototype.slice.call(document.querySelectorAll('.yt-card'));
 
     if (!track || !dotsEl || !ytSection || !prevButton || !nextButton || !cards.length) return;
+
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     function visibleCount() {
       if (window.innerWidth >= 1024) return 3;
@@ -116,21 +106,12 @@ document.addEventListener('DOMContentLoaded', function() {
       return Math.max(1, cards.length - visibleCount() + 1);
     }
 
-    function setCardWidths() {
-      cardWidth = track.parentElement.offsetWidth / visibleCount();
-      track.querySelectorAll('.yt-card').forEach(function (card) { card.style.width = cardWidth + 'px'; });
+    function cardWidth() {
+      return cards[0].getBoundingClientRect().width || 1;
     }
 
-    function prepareLoopClones() {
-      track.querySelectorAll('[data-carousel-clone]').forEach(function (clone) { clone.remove(); });
-      const firstClone = cards[0].cloneNode(true);
-      const lastClone = cards[cards.length - 1].cloneNode(true);
-      firstClone.setAttribute('data-carousel-clone', 'true');
-      lastClone.setAttribute('data-carousel-clone', 'true');
-      markCloneInert(firstClone);
-      markCloneInert(lastClone);
-      track.appendChild(firstClone);
-      track.insertBefore(lastClone, track.firstChild);
+    function indexFromScroll() {
+      return Math.min(totalSlides() - 1, Math.max(0, Math.round(track.scrollLeft / cardWidth())));
     }
 
     function buildDots() {
@@ -138,12 +119,12 @@ document.addEventListener('DOMContentLoaded', function() {
       const n = totalSlides();
       for (let i = 0; i < n; i++) {
         const dot = document.createElement('button');
-        dot.className = 'carousel-dot' + (i === currentIndex ? ' is-active' : '');
+        dot.type = 'button';
         dot.setAttribute('aria-label', 'Go to video ' + (i + 1));
-        if (i === currentIndex) dot.setAttribute('aria-current', 'true');
         dot.addEventListener('click', function () { goTo(i); });
         dotsEl.appendChild(dot);
       }
+      updateDots();
     }
 
     function updateDots() {
@@ -158,15 +139,16 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function pauseAllVideos() {
-      document.querySelectorAll('.yt-card iframe').forEach(function (iframe) {
+      track.querySelectorAll('.yt-card iframe').forEach(function (iframe) {
         try {
           iframe.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', 'https://www.youtube.com');
         } catch (e) {}
       });
     }
 
+    // Cards outside the view are hidden from screen readers and the Tab key.
     function updateSlideVisibility() {
-      var vc = visibleCount();
+      const vc = visibleCount();
       cards.forEach(function (card, i) {
         if (i >= currentIndex && i < currentIndex + vc) {
           card.removeAttribute('aria-hidden');
@@ -189,63 +171,40 @@ document.addEventListener('DOMContentLoaded', function() {
       return iframe;
     }
 
+    function setIndex(index, announce) {
+      if (index === currentIndex) return;
+      currentIndex = index;
+      pauseAllVideos();
+      updateDots();
+      updateSlideVisibility();
+      if (announce) announceSlide('Video ' + (currentIndex + 1) + ' of ' + totalSlides());
+    }
+
+    // Arrows and dots wrap around: past the last video slides back to the first.
     function goTo(index) {
       const n = totalSlides();
-      if (isLooping) return;
-      pauseAllVideos();
-      if (index >= n) {
-        isLooping = true;
-        currentIndex = 0;
-        track.style.transition = 'transform 300ms ease-in-out';
-        track.style.transform = 'translateX(-' + ((n + 1) * cardWidth) + 'px)';
-      } else if (index < 0) {
-        isLooping = true;
-        currentIndex = n - 1;
-        track.style.transition = 'transform 300ms ease-in-out';
-        track.style.transform = 'translateX(0px)';
-      } else {
-        currentIndex = index;
-        track.style.transition = 'transform 300ms ease-in-out';
-        track.style.transform = 'translateX(-' + ((currentIndex + 1) * cardWidth) + 'px)';
-      }
-      updateDots();
-      updateSlideVisibility();
-      announceSlide('Video ' + (currentIndex + 1) + ' of ' + n);
+      if (index >= n) index = 0;
+      if (index < 0) index = n - 1;
+      track.scrollTo({ left: index * cardWidth(), behavior: reduceMotion ? 'auto' : 'smooth' });
+      setIndex(index, true);
     }
 
-    track.addEventListener('transitionend', function (event) {
-      if (event.target !== track) return;
-      if (!isLooping) return;
-      track.style.transition = 'none';
-      track.style.transform = 'translateX(-' + ((currentIndex + 1) * cardWidth) + 'px)';
-      track.offsetHeight;
-      track.style.transition = 'transform 300ms ease-in-out';
-      isLooping = false;
-    });
+    // Swipes, trackpad and shift+wheel scroll the track directly; keep dots in sync.
+    track.addEventListener('scroll', function () {
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(function () { setIndex(indexFromScroll(), false); }, 80);
+    }, { passive: true });
 
-    function init() {
-      track.style.display = 'flex';
-      track.style.gap = '0';
-      document.querySelectorAll('.yt-js-only').forEach(function (el) { el.style.display = 'flex'; });
-      ytSection.setAttribute('role', 'region');
-      ytSection.setAttribute('aria-roledescription', 'carousel');
-      ytSection.setAttribute('aria-label', 'YouTube videos');
-
-      prepareLoopClones();
-      setCardWidths();
-      currentIndex = 0;
-      isLooping = false;
-      buildDots();
-      track.style.transition = 'none';
-      track.style.transform = 'translateX(-' + cardWidth + 'px)';
-      track.offsetHeight;
-      track.style.transition = 'transform 300ms ease-in-out';
-      updateDots();
-      updateSlideVisibility();
-    }
+    // A plain vertical mouse wheel keeps scrolling the page; only sideways input moves the carousel.
 
     prevButton.addEventListener('click', function () { goTo(currentIndex - 1); });
     nextButton.addEventListener('click', function () { goTo(currentIndex + 1); });
+
+    track.addEventListener('keydown', function (e) {
+      if (e.target.closest('iframe')) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); goTo(currentIndex + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(currentIndex - 1); }
+    });
 
     track.addEventListener('click', function (e) {
       const trigger = e.target.closest('.yt-player-trigger');
@@ -260,45 +219,46 @@ document.addEventListener('DOMContentLoaded', function() {
       videoContainer.appendChild(buildIframe(trigger.dataset.videoId));
     });
 
-    ytSection.addEventListener('touchstart', function (e) {
-      isTouchingVideo = !!e.target.closest('iframe');
-      if (isTouchingVideo) return;
-      touchStartX = e.changedTouches[0].screenX;
-      touchStartY = e.changedTouches[0].screenY;
-    }, { passive: true });
-
-    ytSection.addEventListener('touchend', function (e) {
-      if (isTouchingVideo) {
-        isTouchingVideo = false;
-        return;
+    // Resizing (including the phone address bar showing or hiding) keeps the current video.
+    function onResize() {
+      const vc = visibleCount();
+      if (vc !== lastVisible) {
+        lastVisible = vc;
+        currentIndex = Math.min(currentIndex, totalSlides() - 1);
+        buildDots();
+        updateSlideVisibility();
       }
-      touchEndX = e.changedTouches[0].screenX;
-      touchEndY = e.changedTouches[0].screenY;
-
-      const deltaX = touchStartX - touchEndX;
-      const deltaY = touchStartY - touchEndY;
-
-      if (Math.abs(deltaX) > 40 && Math.abs(deltaX) > Math.abs(deltaY)) {
-        goTo(touchStartX > touchEndX ? currentIndex + 1 : currentIndex - 1);
-      }
-    }, { passive: true });
+      track.scrollTo({ left: currentIndex * cardWidth(), behavior: 'auto' });
+    }
 
     window.addEventListener('resize', function () {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(init, 150);
+      resizeTimer = setTimeout(onResize, 150);
     });
 
-    window.addEventListener('load', init);
-    init();
+    track.classList.remove('grid', 'grid-cols-1', 'md:grid-cols-2', 'lg:grid-cols-3', 'gap-6');
+    track.classList.add('yt-scroller');
+    track.parentElement.style.overflow = 'visible';
+    track.parentElement.style.paddingTop = '0';
+    track.parentElement.style.marginTop = '0';
+    cards.forEach(function (card) { card.style.width = ''; });
+    document.querySelectorAll('.yt-js-only').forEach(function (el) { el.style.display = 'flex'; });
+    ytSection.setAttribute('role', 'region');
+    ytSection.setAttribute('aria-roledescription', 'carousel');
+    ytSection.setAttribute('aria-label', 'YouTube videos');
+
+    lastVisible = visibleCount();
+    currentIndex = 0;
+    buildDots();
+    updateSlideVisibility();
+    track.scrollLeft = 0;
   }
 
   function initTweetsCarousel() {
     let twIndex = 0;
-    let twTouchStartX = 0;
-    let twTouchStartY = 0;
-    let twCardWidth = 0;
+    let twScrollTimer;
     let twResizeTimer;
-    let twIsLooping = false;
+    let twLastVisible = 0;
 
     const twTrack = document.getElementById('tw-track');
     const twDotsEl = document.getElementById('tw-dots');
@@ -308,6 +268,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const twCards = Array.prototype.slice.call(document.querySelectorAll('.tw-card'));
 
     if (!twTrack || !twDotsEl || !twPrev || !twNext || !twCarousel || !twCards.length) return;
+
+    const twReduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     function twVisibleCount() {
       if (window.innerWidth >= 1024) return 3;
@@ -319,34 +281,25 @@ document.addEventListener('DOMContentLoaded', function() {
       return Math.max(1, twCards.length - twVisibleCount() + 1);
     }
 
-    function twSetCardWidths() {
-      twCardWidth = twTrack.parentElement.offsetWidth / twVisibleCount();
-      twTrack.querySelectorAll('.tw-card').forEach(function (card) { card.style.width = twCardWidth + 'px'; });
+    function twCardWidth() {
+      return twCards[0].getBoundingClientRect().width || 1;
     }
 
-    function twPrepareLoopClones() {
-      twTrack.querySelectorAll('[data-carousel-clone]').forEach(function (clone) { clone.remove(); });
-      var firstClone = twCards[0].cloneNode(true);
-      var lastClone = twCards[twCards.length - 1].cloneNode(true);
-      firstClone.setAttribute('data-carousel-clone', 'true');
-      lastClone.setAttribute('data-carousel-clone', 'true');
-      markCloneInert(firstClone);
-      markCloneInert(lastClone);
-      twTrack.appendChild(firstClone);
-      twTrack.insertBefore(lastClone, twTrack.firstChild);
+    function twIndexFromScroll() {
+      return Math.min(twTotalSlides() - 1, Math.max(0, Math.round(twTrack.scrollLeft / twCardWidth())));
     }
 
     function twBuildDots() {
       twDotsEl.innerHTML = '';
-      var n = twTotalSlides();
-      for (var i = 0; i < n; i++) {
-        var dot = document.createElement('button');
-        dot.className = 'carousel-dot' + (i === twIndex ? ' is-active' : '');
+      const n = twTotalSlides();
+      for (let i = 0; i < n; i++) {
+        const dot = document.createElement('button');
+        dot.type = 'button';
         dot.setAttribute('aria-label', 'Go to tweet ' + (i + 1));
-        if (i === twIndex) dot.setAttribute('aria-current', 'true');
-        dot.addEventListener('click', (function (idx) { return function () { twGoTo(idx); }; })(i));
+        dot.addEventListener('click', function () { twGoTo(i); });
         twDotsEl.appendChild(dot);
       }
+      twUpdateDots();
     }
 
     function twUpdateDots() {
@@ -360,8 +313,9 @@ document.addEventListener('DOMContentLoaded', function() {
       });
     }
 
+    // Tweets outside the view are hidden from screen readers and the Tab key.
     function twUpdateSlideVisibility() {
-      var vc = twVisibleCount();
+      const vc = twVisibleCount();
       twCards.forEach(function (card, i) {
         if (i >= twIndex && i < twIndex + vc) {
           card.removeAttribute('aria-hidden');
@@ -373,92 +327,76 @@ document.addEventListener('DOMContentLoaded', function() {
       });
     }
 
+    function twSetIndex(index, announce) {
+      if (index === twIndex) return;
+      twIndex = index;
+      twUpdateDots();
+      twUpdateSlideVisibility();
+      if (announce) announceSlide('Tweet ' + (twIndex + 1) + ' of ' + twTotalSlides());
+    }
+
+    // Arrows and dots wrap around: past the last tweet slides back to the first.
     function twGoTo(index) {
-      var n = twTotalSlides();
-      if (twIsLooping) return;
-      if (index >= n) {
-        twIsLooping = true;
-        twIndex = 0;
-        twTrack.style.transition = 'transform 300ms ease-in-out';
-        twTrack.style.transform = 'translateX(-' + ((n + 1) * twCardWidth) + 'px)';
-      } else if (index < 0) {
-        twIsLooping = true;
-        twIndex = n - 1;
-        twTrack.style.transition = 'transform 300ms ease-in-out';
-        twTrack.style.transform = 'translateX(0px)';
-      } else {
-        twIndex = index;
-        twTrack.style.transition = 'transform 300ms ease-in-out';
-        twTrack.style.transform = 'translateX(-' + ((twIndex + 1) * twCardWidth) + 'px)';
-      }
-      twUpdateDots();
-      twUpdateSlideVisibility();
-      announceSlide('Tweet ' + (twIndex + 1) + ' of ' + n);
+      const n = twTotalSlides();
+      if (index >= n) index = 0;
+      if (index < 0) index = n - 1;
+      twTrack.scrollTo({ left: index * twCardWidth(), behavior: twReduceMotion ? 'auto' : 'smooth' });
+      twSetIndex(index, true);
     }
 
-    twTrack.addEventListener('transitionend', function (event) {
-      if (event.target !== twTrack) return;
-      if (!twIsLooping) return;
-      twTrack.style.transition = 'none';
-      twTrack.style.transform = 'translateX(-' + ((twIndex + 1) * twCardWidth) + 'px)';
-      twTrack.offsetHeight;
-      twTrack.style.transition = 'transform 300ms ease-in-out';
-      twIsLooping = false;
-    });
-
-    function twInit() {
-      twTrack.style.display = 'flex';
-      twTrack.style.gap = '0';
-      twTrack.style.transition = 'transform 300ms ease-in-out';
-      document.querySelectorAll('.tw-js-only').forEach(function (el) { el.style.display = 'flex'; });
-      twCarousel.setAttribute('role', 'region');
-      twCarousel.setAttribute('aria-roledescription', 'carousel');
-      twCarousel.setAttribute('aria-label', 'Tweets');
-      twPrepareLoopClones();
-      twSetCardWidths();
-      twIndex = 0;
-      twIsLooping = false;
-      twBuildDots();
-      twTrack.style.transition = 'none';
-      twTrack.style.transform = 'translateX(-' + twCardWidth + 'px)';
-      twTrack.offsetHeight;
-      twTrack.style.transition = 'transform 300ms ease-in-out';
-      twUpdateDots();
-      twUpdateSlideVisibility();
-    }
+    // Swipes, trackpad and shift+wheel scroll the track directly; keep dots in sync.
+    twTrack.addEventListener('scroll', function () {
+      clearTimeout(twScrollTimer);
+      twScrollTimer = setTimeout(function () { twSetIndex(twIndexFromScroll(), false); }, 80);
+    }, { passive: true });
 
     twPrev.addEventListener('click', function () { twGoTo(twIndex - 1); });
     twNext.addEventListener('click', function () { twGoTo(twIndex + 1); });
 
-    twCarousel.addEventListener('touchstart', function (e) {
-      twTouchStartX = e.changedTouches[0].screenX;
-      twTouchStartY = e.changedTouches[0].screenY;
-    }, { passive: true });
+    twTrack.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); twGoTo(twIndex + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); twGoTo(twIndex - 1); }
+    });
 
-    twCarousel.addEventListener('touchend', function (e) {
-      var dx = twTouchStartX - e.changedTouches[0].screenX;
-      var dy = twTouchStartY - e.changedTouches[0].screenY;
-      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
-        twGoTo(dx > 0 ? twIndex + 1 : twIndex - 1);
+    // Resizing (including the phone address bar showing or hiding) keeps the current tweet.
+    function twOnResize() {
+      const vc = twVisibleCount();
+      if (vc !== twLastVisible) {
+        twLastVisible = vc;
+        twIndex = Math.min(twIndex, twTotalSlides() - 1);
+        twBuildDots();
+        twUpdateSlideVisibility();
       }
-    }, { passive: true });
+      twTrack.scrollTo({ left: twIndex * twCardWidth(), behavior: 'auto' });
+    }
 
     window.addEventListener('resize', function () {
       clearTimeout(twResizeTimer);
-      twResizeTimer = setTimeout(twInit, 150);
+      twResizeTimer = setTimeout(twOnResize, 150);
     });
 
-    window.addEventListener('load', twInit);
-    twInit();
+    twTrack.classList.remove('grid', 'grid-cols-1', 'md:grid-cols-2', 'lg:grid-cols-3', 'gap-6');
+    twTrack.classList.add('tw-scroller');
+    twTrack.parentElement.style.overflow = 'visible';
+    twTrack.parentElement.style.paddingTop = '0';
+    twTrack.parentElement.style.marginTop = '0';
+    twCards.forEach(function (card) { card.style.width = ''; });
+    document.querySelectorAll('.tw-js-only').forEach(function (el) { el.style.display = 'flex'; });
+    twCarousel.setAttribute('role', 'region');
+    twCarousel.setAttribute('aria-roledescription', 'carousel');
+    twCarousel.setAttribute('aria-label', 'Tweets');
+
+    twLastVisible = twVisibleCount();
+    twIndex = 0;
+    twBuildDots();
+    twUpdateSlideVisibility();
+    twTrack.scrollLeft = 0;
   }
 
   function initSmallcaseCarousel() {
     var scIndex = 0;
-    var scTouchStartX = 0;
-    var scTouchStartY = 0;
-    var scCardWidth = 0;
+    var scScrollTimer;
     var scResizeTimer;
-    var scIsLooping = false;
 
     var scTrack = document.getElementById('sc-track');
     var scDotsEl = document.getElementById('sc-dots');
@@ -472,40 +410,29 @@ document.addEventListener('DOMContentLoaded', function() {
 
     if (!scTrack || !scDotsEl || !scPrev || !scNext || !scCarousel || !scTitle || !scCopy || !scSubscribeLink || !scCards.length) return;
 
-    function scTotalSlides() {
-      return Math.max(1, scCards.length);
+    var scReduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function scCardWidth() {
+      return scCards[0].getBoundingClientRect().width || 1;
     }
 
-    function scSetCardWidths() {
-      scCardWidth = scTrack.parentElement.offsetWidth;
-      scTrack.querySelectorAll('.sc-card').forEach(function (card) { card.style.width = scCardWidth + 'px'; });
-    }
-
-    function scPrepareLoopClones() {
-      scTrack.querySelectorAll('[data-carousel-clone]').forEach(function (clone) { clone.remove(); });
-      var firstClone = scCards[0].cloneNode(true);
-      var lastClone = scCards[scCards.length - 1].cloneNode(true);
-      firstClone.setAttribute('data-carousel-clone', 'true');
-      lastClone.setAttribute('data-carousel-clone', 'true');
-      markCloneInert(firstClone);
-      markCloneInert(lastClone);
-      scTrack.appendChild(firstClone);
-      scTrack.insertBefore(lastClone, scTrack.firstChild);
+    function scIndexFromScroll() {
+      return Math.min(scCards.length - 1, Math.max(0, Math.round(scTrack.scrollLeft / scCardWidth())));
     }
 
     function scBuildDots() {
       scDotsEl.innerHTML = '';
-      for (var i = 0; i < scTotalSlides(); i++) {
+      scCards.forEach(function (card, i) {
         var dot = document.createElement('button');
-        dot.className = 'carousel-dot carousel-dot-light' + (i === scIndex ? ' is-active' : '');
-        dot.setAttribute('aria-label', 'Go to plan ' + (i + 1));
-        if (i === scIndex) dot.setAttribute('aria-current', 'true');
-        dot.addEventListener('click', (function (idx) { return function () { scGoTo(idx); }; })(i));
+        dot.type = 'button';
+        dot.setAttribute('aria-label', 'Go to plan ' + (i + 1) + ': ' + card.dataset.title);
+        dot.addEventListener('click', function () { scGoTo(i); });
         scDotsEl.appendChild(dot);
-      }
+      });
     }
 
-    function scUpdateDots() {
+    // Dots, heading, description, Subscribe link and screen-reader visibility follow the shown plan.
+    function scRender() {
       scDotsEl.querySelectorAll('button').forEach(function (dot, i) {
         dot.className = 'carousel-dot carousel-dot-light' + (i === scIndex ? ' is-active' : '');
         if (i === scIndex) {
@@ -514,16 +441,10 @@ document.addEventListener('DOMContentLoaded', function() {
           dot.removeAttribute('aria-current');
         }
       });
-    }
-
-    function scUpdateContent() {
       var activeCard = scCards[scIndex];
       scTitle.textContent = activeCard.dataset.title;
       scCopy.textContent = activeCard.dataset.copy;
       scSubscribeLink.href = activeCard.dataset.href;
-    }
-
-    function scUpdateSlideVisibility() {
       scCards.forEach(function (card, i) {
         if (i === scIndex) {
           card.removeAttribute('aria-hidden');
@@ -535,85 +456,51 @@ document.addEventListener('DOMContentLoaded', function() {
       });
     }
 
+    function scSetIndex(index, announce) {
+      if (index === scIndex) return;
+      scIndex = index;
+      scRender();
+      if (announce) announceSlide('Plan ' + (scIndex + 1) + ' of ' + scCards.length + ': ' + scCards[scIndex].dataset.title);
+    }
+
+    // Arrows and dots wrap around: past the last plan slides back to the first.
     function scGoTo(index) {
-      var n = scTotalSlides();
-      if (scIsLooping) return;
-      if (index >= n) {
-        scIsLooping = true;
-        scIndex = 0;
-        scTrack.style.transition = 'transform 300ms ease-in-out';
-        scTrack.style.transform = 'translateX(-' + ((n + 1) * scCardWidth) + 'px)';
-      } else if (index < 0) {
-        scIsLooping = true;
-        scIndex = n - 1;
-        scTrack.style.transition = 'transform 300ms ease-in-out';
-        scTrack.style.transform = 'translateX(0px)';
-      } else {
-        scIndex = index;
-        scTrack.style.transition = 'transform 300ms ease-in-out';
-        scTrack.style.transform = 'translateX(-' + ((scIndex + 1) * scCardWidth) + 'px)';
-      }
-      scUpdateDots();
-      scUpdateContent();
-      scUpdateSlideVisibility();
-      announceSlide('Plan ' + (scIndex + 1) + ' of ' + n + ': ' + scCards[scIndex].dataset.title);
+      var n = scCards.length;
+      if (index >= n) index = 0;
+      if (index < 0) index = n - 1;
+      scTrack.scrollTo({ left: index * scCardWidth(), behavior: scReduceMotion ? 'auto' : 'smooth' });
+      scSetIndex(index, true);
     }
 
-    scTrack.addEventListener('transitionend', function (event) {
-      if (event.target !== scTrack) return;
-      if (!scIsLooping) return;
-      scTrack.style.transition = 'none';
-      scTrack.style.transform = 'translateX(-' + ((scIndex + 1) * scCardWidth) + 'px)';
-      scTrack.offsetHeight;
-      scTrack.style.transition = 'transform 300ms ease-in-out';
-      scIsLooping = false;
-    });
-
-    function scInit() {
-      scTrack.style.display = 'flex';
-      scTrack.style.gap = '0';
-      scTrack.style.transition = 'transform 300ms ease-in-out';
-      document.querySelectorAll('.sc-js-only').forEach(function (el) { el.style.display = 'flex'; });
-      scCarousel.setAttribute('role', 'region');
-      scCarousel.setAttribute('aria-roledescription', 'carousel');
-      scCarousel.setAttribute('aria-label', 'Smallcase plans');
-      scPrepareLoopClones();
-      scSetCardWidths();
-      scIndex = 0;
-      scIsLooping = false;
-      scBuildDots();
-      scTrack.style.transition = 'none';
-      scTrack.style.transform = 'translateX(-' + scCardWidth + 'px)';
-      scTrack.offsetHeight;
-      scTrack.style.transition = 'transform 300ms ease-in-out';
-      scUpdateDots();
-      scUpdateContent();
-      scUpdateSlideVisibility();
-    }
+    // Swipes and trackpad scroll the track directly; keep the plan details in sync.
+    scTrack.addEventListener('scroll', function () {
+      clearTimeout(scScrollTimer);
+      scScrollTimer = setTimeout(function () { scSetIndex(scIndexFromScroll(), true); }, 80);
+    }, { passive: true });
 
     scPrev.addEventListener('click', function () { scGoTo(scIndex - 1); });
     scNext.addEventListener('click', function () { scGoTo(scIndex + 1); });
 
-    scCarousel.addEventListener('touchstart', function (e) {
-      scTouchStartX = e.changedTouches[0].screenX;
-      scTouchStartY = e.changedTouches[0].screenY;
-    }, { passive: true });
-
-    scCarousel.addEventListener('touchend', function (e) {
-      var dx = scTouchStartX - e.changedTouches[0].screenX;
-      var dy = scTouchStartY - e.changedTouches[0].screenY;
-      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
-        scGoTo(dx > 0 ? scIndex + 1 : scIndex - 1);
-      }
-    }, { passive: true });
-
+    // Resizing keeps the current plan in view.
     window.addEventListener('resize', function () {
       clearTimeout(scResizeTimer);
-      scResizeTimer = setTimeout(scInit, 150);
+      scResizeTimer = setTimeout(function () {
+        scTrack.scrollTo({ left: scIndex * scCardWidth(), behavior: 'auto' });
+      }, 150);
     });
 
-    window.addEventListener('load', scInit);
-    scInit();
+    scTrack.classList.remove('grid', 'grid-cols-1');
+    scTrack.classList.add('sc-scroller');
+    scTrack.parentElement.style.overflow = 'visible';
+    document.querySelectorAll('.sc-js-only').forEach(function (el) { el.style.display = 'flex'; });
+    scCarousel.setAttribute('role', 'region');
+    scCarousel.setAttribute('aria-roledescription', 'carousel');
+    scCarousel.setAttribute('aria-label', 'Smallcase plans');
+
+    scIndex = 0;
+    scBuildDots();
+    scRender();
+    scTrack.scrollLeft = 0;
   }
 
   function onTweetsRendered() {

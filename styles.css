@@ -120,3 +120,69 @@ body {
         scroll-behavior: auto !important;
     }
 }
+
+/* YouTube carousel: native horizontal scroll with snap points */
+#yt-track.yt-scroller,
+#tw-track.tw-scroller {
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-top: 10px;
+    margin-top: -10px;
+    padding-bottom: 12px;
+    margin-bottom: -12px;
+}
+
+#yt-track.yt-scroller::-webkit-scrollbar,
+#tw-track.tw-scroller::-webkit-scrollbar {
+    display: none;
+}
+
+#yt-track.yt-scroller > .yt-card,
+#tw-track.tw-scroller > .tw-card {
+    flex: 0 0 100%;
+    min-width: 0;
+    scroll-snap-align: start;
+}
+
+@media (min-width: 768px) {
+    #yt-track.yt-scroller > .yt-card,
+    #tw-track.tw-scroller > .tw-card { flex-basis: 50%; }
+}
+
+@media (min-width: 1024px) {
+    #yt-track.yt-scroller > .yt-card,
+    #tw-track.tw-scroller > .tw-card { flex-basis: 33.3333%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #yt-track.yt-scroller,
+    #tw-track.tw-scroller { scroll-behavior: auto; }
+}
+
+/* Smallcase plans: native horizontal scroll with snap points */
+#sc-track.sc-scroller {
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+
+#sc-track.sc-scroller::-webkit-scrollbar {
+    display: none;
+}
+
+#sc-track.sc-scroller > .sc-card {
+    flex: 0 0 100%;
+    min-width: 0;
+    scroll-snap-align: center;
+}
