@@ -151,6 +151,17 @@ a, button { transition: color .2s, background-color .2s, border-color .2s; }
 .intro a { white-space: nowrap; font-weight: 650; color: var(--green); }
 .intro a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .actions { display: flex; gap: 16px; margin-top: 34px; }
+.not-found .hero { min-height: calc(100svh - var(--header)); }
+.not-found p { margin-block: 0; }
+.not-found .actions { flex-wrap: wrap; }
+@media (max-width: 760px), (orientation: portrait) {
+  .not-found .hero { display: flex; flex-direction: column; text-align: center; }
+  .not-found .hero-copy { margin-block: auto; }
+  .not-found .hero h1 { font-size: min(12.7vw, 78px); }
+  .not-found .intro { max-width: 445px; margin-inline: auto; }
+  .not-found :is(.actions, .eyebrow) { justify-content: center; }
+  .not-found .skyline { position: relative; width: 100%; margin-left: auto; mask-image: none; }
+}
 #stats { background: var(--wash); border-block: 1px solid var(--line); }
 .measures { display: grid; grid-template-columns: repeat(4,1fr); padding-block: 38px; }
 .measures li { display: flex; gap: clamp(15px,1.45vw,24px); align-items: center; justify-content: center; font-size: 15px; line-height: 1.4; color: #40534d; }
