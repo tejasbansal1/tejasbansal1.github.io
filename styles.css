@@ -43,7 +43,7 @@ button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; border: none; background: none; padding: 0; }
 a { text-decoration: none; color: inherit; }
 a, button { transition: color .2s, background-color .2s, border-color .2s; }
-:focus-visible { outline: 3px solid #c38629; outline-offset: 4px; }
+:focus-visible { outline: 3px solid #b77e27; outline-offset: 4px; }
 [hidden] { display: none !important; }
 .skip-link { position: fixed; top: 0; left: 8px; transform: translateY(-120%); z-index: 20; color: white; background: var(--green); padding: 12px; }
 .skip-link:focus { transform: none; }

@@ -126,6 +126,7 @@ if (player?.showModal) {
     thumbnail.addEventListener('error', fallbackThumbnail);
     if (thumbnail.complete && !thumbnail.naturalWidth) fallbackThumbnail();
     link.setAttribute('aria-haspopup', 'dialog');
+    link.querySelector('.visually-hidden')?.remove();
     link.addEventListener('click', event => {
       if (event.ctrlKey || event.shiftKey || event.metaKey || event.altKey) return;
       event.preventDefault();
@@ -263,6 +264,7 @@ if (sample?.showModal) {
   sample.querySelector('.sample-close').addEventListener('click', () => sample.close());
   document.querySelectorAll('[data-preview]').forEach(link => {
     link.setAttribute('aria-haspopup', 'dialog');
+    link.querySelector('.visually-hidden')?.remove();
     link.addEventListener('click', event => {
       if (event.ctrlKey || event.shiftKey || event.metaKey || event.altKey) return;
       event.preventDefault();
