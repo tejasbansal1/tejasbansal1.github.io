@@ -511,7 +511,7 @@ html:has(dialog[open]) { overflow: hidden; }
 .sample-pages button:hover { background: var(--wash); }
 .sample-pages button[aria-pressed=true] { color: var(--green); background: #e4f3e9; border-color: var(--green); }
 .sample-sheet { grid-area: 1 / 2 / 4; align-self: stretch; display: grid; align-content: center; justify-items: center; gap: 12px; background: #eaf2ec; padding: 32px 26px 18px; }
-.sheet-view { overflow: auto; width: min(100%, max(325px, 54dvh)); aspect-ratio: 1075/1520; background: white; box-shadow: 0 3px 19px #14302424; }
+.sheet-view { overflow: auto; width: min(100%, max(325px, 54dvh)); aspect-ratio: 2400/3395; background: white; box-shadow: 0 3px 19px #14302424; }
 .sheet-view button { display: block; width: 100%; cursor: zoom-in; }
 .sheet-view button:focus-visible { outline-offset: -4px; }
 .sheet-view.enlarged button { width: max(210%, 790px); cursor: zoom-out; }
