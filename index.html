@@ -107,7 +107,7 @@
             <p class="intro">Follow India’s midcap and smallcap companies with <a href="#about">Tejas Bansal</a>. See the research behind each idea and get updates on when to enter, add or exit.</p>
             <div class="actions">
               <a class="btn" href="#subscribe" data-source="hero">View annual plan <svg class="icon" aria-hidden="true"><use href="images/icons.svg#right"/></svg></a>
-              <a class="btn secondary" href="docs/sample-research-report-yatharth-q2fy27.pdf" target="_blank" rel="noopener" data-preview data-source="hero"><svg class="icon" aria-hidden="true"><use href="images/icons.svg#file"/></svg> Sample report<span class="visually-hidden"> (opens in a new tab)</span></a>
+              <a class="btn secondary" href="#reports" data-preview data-source="hero"><svg class="icon" aria-hidden="true"><use href="images/icons.svg#file"/></svg> Sample reports</a>
             </div>
           </div>
         </div>
@@ -135,10 +135,9 @@
               <li><svg class="icon" aria-hidden="true"><use href="images/icons.svg#check"/></svg> Entry, add and exit updates</li>
               <li><svg class="icon" aria-hidden="true"><use href="images/icons.svg#check"/></svg> WhatsApp community</li>
             </ul>
-            <a class="text-link sample" href="docs/sample-research-report-yatharth-q2fy27.pdf" target="_blank" rel="noopener" data-preview data-source="plan">
+            <a class="text-link sample" href="#reports" data-preview data-source="plan">
               <svg class="icon" aria-hidden="true"><use href="images/icons.svg#file"/></svg>
-              Preview a sample report
-            <span class="visually-hidden"> (opens in a new tab)</span></a>
+              Preview sample reports</a>
             <div class="purchase">
               <p class="plan-price">
                 <span class="discount"><s>₹14,999</s> <b>10% off</b></span>
@@ -202,29 +201,68 @@
       </section>
 
       <dialog id="sample" aria-labelledby="sample-title">
-        <button class="sample-close" type="button" aria-label="Close sample report" autofocus><svg class="icon" aria-hidden="true"><use href="images/icons.svg#close"/></svg></button>
-        <div class="sample-layout">
-          <div class="sample-intro">
+        <div class="sample-head">
+          <div>
             <p class="eyebrow">Inside RA Desk</p>
-            <h2 id="sample-title">Yatharth Hospital</h2>
-            <p>Sample report · 15 November 2026</p>
+            <h2 id="sample-title">Sample reports</h2>
           </div>
-          <div class="sample-pages" role="group" aria-label="Preview sections">
-            <button type="button" data-page="4" aria-pressed="true">Business model <span>p. 4</span></button>
-            <button type="button" data-page="10" aria-pressed="false">Key drivers <span>p. 10</span></button>
-            <button type="button" data-page="11" aria-pressed="false">Financials <span>p. 11</span></button>
+          <button class="sample-mode" type="button">List view</button>
+          <button class="sample-close" type="button" aria-label="Close sample reports" autofocus><svg class="icon" aria-hidden="true"><use href="images/icons.svg#close"/></svg></button>
+        </div>
+        <div class="report-grid">
+          <article class="report-card" data-report="desk">
+            <div class="report-cover"><img src="images/desk-1.webp" loading="lazy" alt=""></div>
+            <div class="report-copy">
+              <small><span>Healthcare</span> · 14 pages</small>
+              <h3>Yatharth Hospital</h3>
+              <p>Bed expansion, occupancy and REV per occupied bed</p>
+              <div class="report-actions">
+                <button type="button" aria-label="Preview Yatharth Hospital">Preview <svg class="icon" aria-hidden="true"><use href="images/icons.svg#right"/></svg></button>
+                <a href="docs/sample-research-report-yatharth-q2fy27.pdf" target="_blank" rel="noopener" aria-label="Open Yatharth Hospital PDF in a new tab">PDF <svg class="icon" aria-hidden="true"><use href="images/icons.svg#out"/></svg></a>
+              </div>
+            </div>
+          </article>
+          <article class="report-card" data-report="leela">
+            <div class="report-cover"><img src="images/leela-1.webp" loading="lazy" alt=""></div>
+            <div class="report-copy">
+              <small><span>Hospitality</span> · 14 pages</small>
+              <h3>Leela Palaces</h3>
+              <p>Owned and managed hotels, room rates and occupancy</p>
+              <div class="report-actions">
+                <button type="button" aria-label="Preview Leela Palaces">Preview <svg class="icon" aria-hidden="true"><use href="images/icons.svg#right"/></svg></button>
+                <a href="docs/leela-palaces-hotels-resorts.pdf" target="_blank" rel="noopener" aria-label="Open Leela Palaces PDF in a new tab">PDF <svg class="icon" aria-hidden="true"><use href="images/icons.svg#out"/></svg></a>
+              </div>
+            </div>
+          </article>
+          <article class="report-card" data-report="peb">
+            <div class="report-cover"><img src="images/peb-1.webp" loading="lazy" alt=""></div>
+            <div class="report-copy">
+              <small><span>Sector report</span> · 19 pages</small>
+              <h3>Pre-engineered buildings</h3>
+              <p>Interarch, EPACK Prefab and M&amp;B Engineering compared</p>
+              <div class="report-actions">
+                <button type="button" aria-label="Preview Pre-engineered buildings">Preview <svg class="icon" aria-hidden="true"><use href="images/icons.svg#right"/></svg></button>
+                <a href="docs/peb-sector-report.pdf" target="_blank" rel="noopener" aria-label="Open Pre-engineered buildings PDF in a new tab">PDF <svg class="icon" aria-hidden="true"><use href="images/icons.svg#out"/></svg></a>
+              </div>
+            </div>
+          </article>
+        </div>
+        <div class="sample-layout" hidden>
+          <div>
+            <button class="sample-back text-link" type="button">← All reports</button>
+            <div class="sample-pages" role="group" aria-label="Preview sections"></div>
+            <a class="btn" target="_blank" rel="noopener" data-source="preview">Full report &amp; disclosures <svg class="icon" aria-hidden="true"><use href="images/icons.svg#out"/></svg><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
           </div>
           <figure class="sample-sheet">
             <div class="sheet-view" tabindex="0" role="region" aria-label="Sample report page">
-              <button type="button" aria-label="Zoom in"><img alt="" width="2400" height="3395"></button>
+              <button type="button" aria-label="Zoom in"><img alt=""></button>
             </div>
             <figcaption aria-live="polite"></figcaption>
           </figure>
-          <div class="sample-links">
-            <a class="text-link" href="docs/sample-research-report-yatharth-q2fy27.pdf" target="_blank" rel="noopener" data-source="preview">Full report &amp; disclosures (PDF) <svg class="icon" aria-hidden="true"><use href="images/icons.svg#out"/></svg><span class="visually-hidden"> (opens in a new tab)</span></a>
-            <a class="btn" href="onboarding.html" data-source="preview">Join RA Desk <svg class="icon" aria-hidden="true"><use href="images/icons.svg#right"/></svg></a>
-            <p>₹13,499.10 per year · 10% off</p>
-          </div>
+        </div>
+        <div class="sample-footer">
+          <a href="#reports" class="text-link">All reports &amp; slides</a>
+          <a href="#subscribe" class="text-link" data-source="preview">View annual plan <svg class="icon" aria-hidden="true"><use href="images/icons.svg#right"/></svg></a>
         </div>
       </dialog>
 
@@ -258,10 +296,22 @@
         <p class="eyebrow">Research library</p>
         <div class="library-head">
           <h2>Research with <em>Tejas</em></h2>
-          <div class="filters" role="group" aria-label="Research format" hidden>
-            <button aria-pressed="true" aria-controls="videos">Videos</button>
-            <button aria-pressed="false" aria-controls="reports">Reports</button>
-            <button aria-pressed="false" aria-controls="posts">Posts on X</button>
+          <div class="filters" role="tablist" aria-label="Research format" hidden>
+            <button type="button" role="tab" id="videos-tab" aria-selected="true" aria-controls="videos">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="1.5" y="4.25" width="21" height="15.5" rx="4"/>
+                <path d="M10 8.25 16 12l-6 3.75Z" fill="currentColor" stroke-width="1"/>
+              </svg>
+              Watch videos
+            </button>
+            <button type="button" role="tab" id="reports-tab" aria-selected="false" aria-controls="reports" tabindex="-1">
+              <svg class="icon" aria-hidden="true"><use href="images/icons.svg#file"/></svg>
+              Read reports
+            </button>
+            <button type="button" role="tab" id="posts-tab" aria-selected="false" aria-controls="posts" tabindex="-1">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h5.5L21 21h-5.5zM21 3l-7.4 8.4M10.4 12.6 3 21"/></svg>
+              Posts on X
+            </button>
           </div>
         </div>
         <dialog id="player" aria-labelledby="video-title">
@@ -271,7 +321,7 @@
           </div>
           <a class="text-link" target="_blank" rel="noopener">Watch on YouTube <svg class="icon" aria-hidden="true"><use href="images/icons.svg#out"/></svg><span class="visually-hidden"> (opens in a new tab)</span></a>
         </dialog>
-        <div id="videos">
+        <div id="videos" role="tabpanel" aria-labelledby="videos-tab">
           <div class="video-grid">
             <a class="video" href="https://www.youtube.com/watch?v=I3l5otWCglo" target="_blank" rel="noopener">
               <span class="thumbnail">
@@ -346,7 +396,7 @@
             <span class="visually-hidden"> (opens in a new tab)</span></a>
           </div>
         </div>
-        <div id="reports" class="resources">
+        <div id="reports" class="resources" role="tabpanel" aria-labelledby="reports-tab">
           <a href="docs/sample-research-report-yatharth-q2fy27.pdf" target="_blank" rel="noopener">
             <svg class="icon" aria-hidden="true"><use href="images/icons.svg#chart"/></svg>
             <span><small>Signed research report · PDF · 14 pages</small>Yatharth Hospital</span>
@@ -378,7 +428,7 @@
             <svg class="icon" aria-hidden="true"><use href="images/icons.svg#out"/></svg>
           <span class="visually-hidden"> (opens in a new tab)</span></a>
         </div>
-        <div id="posts">
+        <div id="posts" role="tabpanel" aria-labelledby="posts-tab">
           <div class="post-byline">
             <img src="images/tejas-bansal.webp" width="46" height="46" loading="lazy" alt="">
             <span>Tejas Bansal<small>@EquityInsightss</small></span>
@@ -541,7 +591,7 @@
 
       <section id="about" class="wash">
         <div class="wrap block-space founder">
-          <div class="portrait"><img src="images/tejas-bansal.webp" alt="Tejas Bansal" loading="lazy" width="800" height="1000"></div>
+          <div class="portrait"><img src="images/tejas-bansal.webp" alt="Tejas Bansal" loading="lazy" width="1193" height="1319"></div>
           <div>
             <p class="eyebrow">Meet the founder</p>
             <h2>Tejas Bansal</h2>
@@ -657,7 +707,7 @@
               <li>Receive new recommendations and updates on when to enter, add to a position or exit through the <strong>RA Desk WhatsApp community</strong>.</li>
               <li>Review <strong>quarterly results and earnings call highlights</strong>, management guidance, sector trends and key business developments.</li>
             </ul>
-            <p><a data-preview data-source="faq" href="docs/sample-research-report-yatharth-q2fy27.pdf" target="_blank" rel="noopener">Preview a sample report<span class="visually-hidden"> (opens in a new tab)</span></a></p>
+            <p><a data-preview data-source="faq" href="#reports">Preview sample reports</a></p>
           </details>
           <details>
             <summary>When is the smallcase discount available?</summary>

@@ -38,17 +38,37 @@ if (document.body.classList.contains('home')) {
   window.addEventListener('resize', highlightSection);
 
   const filters = document.querySelector('.filters');
-  const formats = filters.querySelectorAll('button');
+  const formats = Array.from(filters.querySelectorAll('button'));
   function showFormat(selected) {
     formats.forEach(button => {
       const visible = button === selected;
       document.getElementById(button.getAttribute('aria-controls')).hidden = !visible;
-      button.setAttribute('aria-pressed', String(visible));
+      button.setAttribute('aria-selected', String(visible));
+      button.tabIndex = visible ? 0 : -1;
     });
   }
-  formats.forEach(button => button.addEventListener('click', () => showFormat(button)));
+  formats.forEach(button => button.addEventListener('click', () => {
+    showFormat(button);
+    history.replaceState(history.state, '', '#' + button.getAttribute('aria-controls'));
+  }));
+  filters.addEventListener('keydown', event => {
+    const index = formats.indexOf(event.target);
+    if (index < 0) return;
+    let next;
+    switch (event.key) {
+      case 'ArrowRight': next = (index + 1) % formats.length; break;
+      case 'ArrowLeft': next = (index + formats.length - 1) % formats.length; break;
+      case 'Home': next = 0; break;
+      case 'End': next = formats.length - 1; break;
+      default: return;
+    }
+    event.preventDefault();
+    formats[next].focus();
+    formats[next].click();
+  });
   function linkedFormat() {
-    return Array.from(formats).find(button => '#' + button.getAttribute('aria-controls') === location.hash);
+    if (location.hash === '#research') return formats[0];
+    return formats.find(button => '#' + button.getAttribute('aria-controls') === location.hash);
   }
   showFormat(linkedFormat() || formats[0]);
   window.addEventListener('hashchange', () => {
@@ -216,59 +236,112 @@ if (portfolio?.showModal) {
   portfolio.addEventListener('close', () => host.replaceChildren());
 }
 
-// Keep the original PDF links usable without dialog support or JavaScript.
+// Keep the library's PDF links usable without JavaScript or dialog support.
 const sample = document.getElementById('sample');
 if (sample?.showModal) {
-  const sections = sample.querySelectorAll('[data-page]');
+  const pages = {
+    desk: [['Business model', 4], ['Key drivers', 10], ['Financials', 11]],
+    leela: [['Business model', 4], ['Room rates', 10], ['Financials', 11]],
+    peb: [['Industry', 4], ['Peers', 6], ['Financials', 12]]
+  };
+  const gallery = sample.querySelector('.report-grid');
+  const reader = sample.querySelector('.sample-layout');
+  const title = sample.querySelector('h2');
+  const category = sample.querySelector('.eyebrow');
+  const mode = sample.querySelector('.sample-mode');
+  const back = sample.querySelector('.sample-back');
+  const sections = sample.querySelector('.sample-pages');
   const sheet = sample.querySelector('.sheet-view');
   const zoom = sheet.querySelector('button');
   const image = sheet.querySelector('img');
   const caption = sample.querySelector('figcaption');
-  const descriptions = {
-    4: 'Patient journey and the hospital cluster model',
-    10: 'Bed capacity, occupancy and revenue per occupied bed',
-    11: 'Quarterly results, revenue and margins'
-  };
+  let selectedCard;
+
+  function showGallery() {
+    title.textContent = 'Sample reports';
+    category.textContent = 'Inside RA Desk';
+    reader.hidden = true;
+    gallery.hidden = mode.hidden = false;
+    sample.scrollTop = 0;
+  }
 
   function setZoom(enlarged) {
     sheet.classList.toggle('enlarged', enlarged);
     const instruction = enlarged ? 'Zoom out' : 'Zoom in';
     zoom.setAttribute('aria-label', instruction + ' · ' + image.alt);
-    const page = sample.querySelector('[aria-pressed="true"]').dataset.page;
-    caption.textContent = 'Page ' + page + ' of 14 · Select page to ' + instruction.toLowerCase();
+    const page = sections.querySelector('[aria-pressed="true"]').dataset.page;
+    caption.textContent = 'Page ' + page + ' · Select page to ' + instruction.toLowerCase();
     sheet.scrollTo(0, 0);
   }
 
-  function chooseSection(selected) {
-    const page = selected.dataset.page;
-    sections.forEach(button => button.setAttribute('aria-pressed', String(button === selected)));
-    image.alt = descriptions[page];
-    setZoom(false);
-    image.src = 'images/desk-' + page + '.webp';
+  function readReport(card) {
+    const key = card.dataset.report;
+    selectedCard = card;
+    gallery.hidden = mode.hidden = true;
+    reader.dataset.report = key;
+    reader.hidden = false;
+    title.textContent = card.querySelector('h3').textContent;
+    category.textContent = card.querySelector('small span').textContent;
+    reader.querySelector('a').href = card.querySelector('a').href;
+    sections.replaceChildren();
+    for (const [label, page] of pages[key]) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.page = page;
+      const number = document.createElement('span');
+      number.textContent = 'p. ' + page;
+      button.append(label, number);
+      button.addEventListener('click', () => {
+        for (const option of sections.children) option.setAttribute('aria-pressed', String(option === button));
+        image.alt = title.textContent + ' - ' + label;
+        image.src = 'images/' + key + '-' + page + '.webp';
+        setZoom(false);
+      });
+      sections.append(button);
+    }
+    sections.firstElementChild.click();
+    back.focus();
+    sample.scrollTop = 0;
   }
 
+  for (const card of gallery.children) {
+    card.querySelector('button').addEventListener('click', () => readReport(card));
+  }
+  mode.addEventListener('click', () => {
+    mode.textContent = gallery.classList.toggle('list') ? 'Grid view' : 'List view';
+  });
+  back.addEventListener('click', () => {
+    showGallery();
+    selectedCard.querySelector('button').focus();
+  });
   image.addEventListener('error', () => {
-    caption.textContent = 'Preview unavailable. Open the full report below.';
+    caption.textContent = 'Preview unavailable. Open the full report to read this page.';
   });
   zoom.addEventListener('click', event => {
     const enlarge = !sheet.classList.contains('enlarged');
     const bounds = image.getBoundingClientRect();
     setZoom(enlarge);
-    if (enlarge && event.detail) {
+    if (enlarge && event.detail && bounds.width && bounds.height) {
       const x = (event.clientX - bounds.left) / bounds.width;
       const y = (event.clientY - bounds.top) / bounds.height;
       sheet.scrollTo(x * image.width - sheet.clientWidth / 2, y * image.height - sheet.clientHeight / 2);
     }
   });
-  sections.forEach(button => button.addEventListener('click', () => chooseSection(button)));
+
   sample.querySelector('.sample-close').addEventListener('click', () => sample.close());
+  sample.addEventListener('click', event => {
+    if (event.target.closest('.sample-footer a')) sample.close();
+    if (event.target !== sample) return;
+    const rect = sample.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right ||
+        event.clientY < rect.top || event.clientY > rect.bottom) sample.close();
+  });
   document.querySelectorAll('[data-preview]').forEach(link => {
     link.setAttribute('aria-haspopup', 'dialog');
-    link.querySelector('.visually-hidden')?.remove();
     link.addEventListener('click', event => {
       if (event.ctrlKey || event.shiftKey || event.metaKey || event.altKey) return;
       event.preventDefault();
-      chooseSection(sections[0]);
+      showGallery();
       sample.showModal();
       sample.scrollTop = 0;
     });
