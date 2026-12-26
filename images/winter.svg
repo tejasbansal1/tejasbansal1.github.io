@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 550 170" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+  <defs>
+    <linearGradient id="pine-snow" x2="0" y2="1"><stop stop-color="#e1f8f3"/><stop offset="1" stop-color="#91c6bd"/></linearGradient>
+    <path id="fir" d="M0 0 -3 14 -2 13 -8 25 -5 24 -12 35 -8 34 -16 47 -10 45 -20 59 -13 57 -23 71 -14 69 -26 85 -19 83 -29 94 -4 91 -3 100 3 100 4 92 28 95 17 80 24 82 14 67 21 69 12 55 18 57 9 42 15 44 7 31 11 32 4 20 6 21 2 10Z"/>
+    <g id="snowfir">
+      <use href="#fir"/>
+      <path fill="#d6f4ef" d="M0 0 -4 16 0 13 3 14ZM-1 13 -10 30 -4 27 -3 29 1 23 7 25ZM-4 27 -15 45 -9 42 -7 44 0 34 6 38 11 36 3 28 0 31ZM-8 45 -19 59 -12 57 -7 58 -1 50 4 52 8 50 17 55 9 45 6 47 0 41 -6 48ZM-9 60 -24 73 -14 71 -12 74 -2 63 6 65 9 62 20 68 12 57 8 59 0 54ZM-13 74 -28 92 -17 87 -14 89 -5 79 3 81 10 77 22 84 14 70 6 73 1 68 -8 77Z"/>
+    </g>
+    <g id="grove">
+      <use href="#fir" transform="scale(.13 .18)"/>
+      <use href="#fir" transform="translate(5 -7) scale(.23 .25)"/>
+      <use href="#fir" transform="translate(10 -2) scale(.15 .20)"/>
+      <use href="#fir" transform="translate(16 -12) scale(.23 .30)"/>
+      <use href="#fir" transform="translate(22 -4) scale(.18 .22)"/>
+      <use href="#fir" transform="translate(28 3) scale(.13 .15)"/>
+    </g>
+  </defs>
+  <path fill="#82b6ae" d="M0 133 94 105 120 109 176 80 193 84 257 64 288 74 319 66 377 89 434 50 470 68 550 31V170H0Z"/>
+  <path fill="#54978e" d="M0 160 102 116 136 120 206 84 247 93 305 77 342 88 374 75 433 92 550 53V170H0Z"/>
+  <g fill="#387e74">
+    <use href="#grove" x="64" y="85"/>
+    <use href="#grove" x="94" y="81"/>
+    <use href="#grove" x="124" y="79"/>
+    <use href="#grove" x="154" y="78"/>
+    <use href="#grove" x="184" y="80"/>
+    <use href="#grove" x="214" y="83"/>
+    <use href="#grove" x="244" y="88"/>
+    <use href="#grove" x="274" y="92"/>
+    <use href="#grove" x="304" y="95"/>
+    <use href="#grove" x="334" y="96"/>
+    <use href="#grove" x="364" y="95"/>
+    <use href="#grove" x="394" y="92"/>
+    <use href="#grove" x="424" y="88"/>
+    <use href="#grove" x="454" y="78"/>
+    <use href="#grove" x="484" y="68"/>
+    <use href="#grove" x="514" y="60"/>
+    <use href="#grove" x="544" y="53"/>
+  </g>
+  <path fill="#387e74" d="M0 147Q175 66 326 115T550 75V170H0Z"/>
+  <g fill="#15564f">
+    <use href="#grove" x="64" y="98"/>
+    <use href="#grove" x="94" y="94"/>
+    <use href="#grove" x="124" y="92"/>
+    <use href="#grove" x="154" y="91"/>
+    <use href="#grove" x="184" y="93"/>
+    <use href="#grove" x="214" y="96"/>
+    <use href="#grove" x="244" y="101"/>
+    <use href="#grove" x="274" y="105"/>
+    <use href="#grove" x="304" y="108"/>
+    <use href="#grove" x="334" y="109"/>
+    <use href="#grove" x="364" y="108"/>
+    <use href="#grove" x="394" y="105"/>
+    <use href="#grove" x="424" y="101"/>
+    <use href="#grove" x="454" y="91"/>
+    <use href="#grove" x="484" y="81"/>
+    <use href="#grove" x="514" y="73"/>
+    <use href="#grove" x="544" y="66"/>
+  </g>
+  <path fill="#15564f" d="M0 155Q187 96 320 126T550 77V170H0Z"/>
+  <path fill="#a8d8ce" d="M0 155Q143 105 286 130T550 112V170H0Z"/>
+  <path fill="url(#pine-snow)" d="M100 170Q238 148 344 132T550 114V170Z"/>
+  <g transform="translate(342 100)">
+    <path fill="#244842" d="M0 16 17 -1 51 0 64 15V34H0Z"/>
+    <path fill="#623e2d" d="M0 16 17 -1 32 16V34H0Z"/>
+    <path fill="#d5f2ec" d="M-5 18 14 -4H51L70 17H32L16 2 -2 20Z"/>
+    <path fill="#92bdb8" d="M17 -1 52 -2 68 15H32Z"/>
+    <path fill="#344840" d="M37 -1V-9H43V4H37ZM11 34V18H21V34"/>
+    <path fill="#ffd183" d="M13 20H19V34H13ZM3 19H8V25H3ZM24 19H29V25H24ZM38 20H45V27H38ZM52 20H59V27H52ZM14 9H18V13H14Z"/>
+    <path fill="#ffe4af" opacity=".75" d="M13 34H19L34 40 4 39Z"/>
+  </g>
+  <path fill="#ecfaf6" d="M0 141Q174 117 306 152T550 127V170H0Z"/>
+  <path fill="#87bbb4" d="M240 170Q342 158 416 143T550 127V170Z"/>
+  <path fill="#d8efeb" d="M310 170Q492 112 550 149V170Z"/>
+  <g fill="#0d4a45">
+    <use href="#snowfir" transform="translate(173 84) scale(.7 .82)"/>
+    <use href="#snowfir" transform="translate(240 101) scale(.47 .53)"/>
+    <use href="#snowfir" transform="translate(264 77) scale(.64 .82)"/>
+    <use href="#snowfir" transform="translate(426 72) scale(.73 .85)"/>
+    <use href="#snowfir" transform="translate(449 95) scale(.48 .6)"/>
+  </g>
+  <g fill="#072f32">
+    <use href="#snowfir" transform="translate(478 36) scale(1.12 1.44)"/>
+    <use href="#snowfir" transform="translate(531 3) scale(1.56 1.83)"/>
+    <use href="#snowfir" transform="translate(200 58) scale(1 1.2)"/>
+    <use href="#snowfir" transform="translate(294 119) scale(.46 .55)"/>
+  </g>
+</svg>
