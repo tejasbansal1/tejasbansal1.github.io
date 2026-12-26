@@ -240,8 +240,8 @@ if (portfolio?.showModal) {
 const sample = document.getElementById('sample');
 if (sample?.showModal) {
   const pages = {
-    desk: [['Business model', 4], ['Key drivers', 10], ['Financials', 11]],
-    leela: [['Business model', 4], ['Room rates', 10], ['Financials', 11]],
+    desk: [['Business model', 6], ['Hospitals', 7], ['Financials', 15]],
+    leela: [['Business model', 6], ['Hotels', 7], ['Financials', 16]],
     peb: [['Industry', 4], ['Peers', 6], ['Financials', 12]]
   };
   const gallery = sample.querySelector('.report-grid');
